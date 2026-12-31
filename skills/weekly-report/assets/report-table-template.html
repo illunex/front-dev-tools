@@ -138,7 +138,7 @@
   </header>
 
   <div class="legend">
-    <span><b>큰 업무</b> 고정 어휘 7종</span>
+    <span><b>큰 업무</b> 고정 어휘 8종</span>
     <span><b>◦</b> 중간 업무 (화면·모듈 단위)</span>
     <span><b>:</b> 상세 업무</span>
     <span><b>~M/D</b> 완료일 또는 예상 종료일</span>
@@ -342,8 +342,11 @@
   }
 
   // 프로젝트명 기준으로 묶는다. 같은 프로젝트를 여러 담당자가 맡으면 한 블록 안에 담당자 행이 쌓인다.
-  // 고정 정렬을 쓰고 싶은 프로젝트만 적는다. 나머지는 뒤에 등장 순서대로 붙는다.
-  const PROJECT_ORDER = [];
+  // 팀 공통 고정 순서: 내부 프로젝트(EM 계열·Data-AX·스톡링크) 맨 위 → 외부 프로젝트(등장 순서) → 기타업무 맨 아래.
+  // 그 주에 없는 프로젝트는 표시되지 않는다. 새 내부(EM 계열) 프로젝트가 생기면 PROJECT_ORDER에 추가한다.
+  const PROJECT_ORDER = ["EM DATA", "Data-AX", "스톡링크", "스톡링크 모바일", "EM Graph"];
+  // 항상 맨 아래에 두는 프로젝트
+  const LAST_PROJECTS = ["기타업무"];
 
   const byProject = new Map();
   for (const [owner, projects] of DATA) {
@@ -354,7 +357,8 @@
   }
 
   const order = PROJECT_ORDER.filter((p) => byProject.has(p))
-    .concat([...byProject.keys()].filter((p) => !PROJECT_ORDER.includes(p)));
+    .concat([...byProject.keys()].filter((p) => !PROJECT_ORDER.includes(p) && !LAST_PROJECTS.includes(p)))
+    .concat(LAST_PROJECTS.filter((p) => byProject.has(p)));
 
   const tbody = document.getElementById("rows");
   let html = "";

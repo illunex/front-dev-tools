@@ -27,12 +27,13 @@ assert_skill_rule '날짜는 항목 상태에 따른 완료일·예상 종료일
 
 # 계정 간 표기 일관성
 assert_skill_rule '프로젝트명은 CLI가 조회한 HTML head 타이틀을 그대로 쓰고'
-assert_skill_rule '큰 업무는 아래 고정 어휘 7종 밖으로 나가지 않습니다.'
+assert_skill_rule '큰 업무는 아래 고정 어휘 8종 밖으로 나가지 않습니다.'
 assert_skill_rule '중간 업무의 묶음 단위는 CLI `영역:` 값입니다.'
 assert_skill_rule '확인할 수 없는 작업을 지어내지 않습니다.'
 
-# 큰 업무 고정 어휘 7종과 분류 순서
+# 큰 업무 고정 어휘 8종과 분류 순서
 assert_skill_rule '| `퍼블리싱` |'
+assert_skill_rule '| `UI 개선` |'
 assert_skill_rule '| `API 연결` |'
 assert_skill_rule '| `기능개발` |'
 assert_skill_rule '| `버그 수정` |'
@@ -48,6 +49,23 @@ assert_skill_rule '커밋 접두사가 `style:`이거나'
 assert_skill_rule '신호가 없다는 이유로 퍼블리싱 작업을 `기능개발`에 묻지 않습니다.'
 assert_skill_rule '`test:` 커밋은 단독 큰 업무로 만들지 않고'
 
+# 단순 퍼블리싱은 UI 개선으로 분류
+assert_skill_rule '신규 화면·신규 영역이면 `퍼블리싱`, 기존 화면 조정이면 `UI 개선`'
+assert_skill_rule '신규인지 기존 화면 조정인지 근거가 없으면 `UI 개선`으로 씁니다.'
+assert_skill_rule '(`퍼블리싱` → `UI 개선` → `API 연결` →'
+
+# 단순 운영배포 생략
+assert_skill_rule '### 단순 운영배포는 생략'
+assert_skill_rule '배포를 실행했다는 사실만으로는 줄을 만들지 않습니다.'
+assert_skill_rule '단순 운영배포만 적힌 계획 항목은 예외로 기준 목록에서 뺍니다.'
+
+# 커밋 의존도 완화
+assert_skill_rule '**커밋은 업무를 확인하는 근거이지 보고 단위가 아닙니다.**'
+assert_skill_rule '### 커밋 밖의 근거 보완'
+assert_skill_rule '**커밋에 남지 않은 업무를 사용자에게 한 번 묻습니다.**'
+assert_skill_rule '**사용자 설명 → 전주 계획 → PR 제목·본문 → 커밋** 순서로 우선합니다.'
+assert_skill_rule '작업 결과로 무엇이 달라졌는지를 적습니다.'
+
 # 중간·상세 업무
 assert_skill_rule '형식: `<화면 타이틀> 페이지`'
 assert_skill_rule '같은 영역의 커밋은 같은 중간 업무로 모읍니다.'
@@ -55,7 +73,7 @@ assert_skill_rule '`공통 컴포넌트`, `공통 스타일`, `공통 API 모듈
 assert_skill_rule '한 화면의 부분 영역은 별도 중간 업무로 만들지 않고 그 화면의 중간 업무로 합칩니다.'
 assert_skill_rule '`<대상> 모듈`로 씁니다.'
 assert_skill_rule '커밋 하나를 그대로 한 줄로 옮기지 않습니다.'
-assert_skill_rule '한 중간 업무당 상세는 2~5줄을 기준으로 합니다.'
+assert_skill_rule '한 중간 업무당 상세는 최대 5줄입니다.'
 assert_skill_rule '상세가 한 줄뿐이면 상세 줄을 만들지 않고 중간 업무명에 합칩니다.'
 
 # CLI 수집 결과 해석
@@ -146,6 +164,7 @@ assert_skill_rule '"주간보고 표로 만들어줘" / "주간보고 테이블 
 assert_skill_rule '## Step 13: HTML 표 산출물'
 assert_skill_rule 'skills/weekly-report/assets/report-table-template.html'
 assert_skill_rule '**프로젝트 기준으로 행을 병합**한다. 담당자 기준으로 묶지 않는다'
+assert_skill_rule '**내부 프로젝트 맨 위 → 외부 프로젝트 → `기타업무` 맨 아래.**'
 assert_skill_rule '**계층이 깊어질수록 강조를 약하게**'
 assert_skill_rule '| 대분류(큰 업무) | 배경색 뱃지 |'
 assert_skill_rule '| 중분류(중간 업무) | 굵은 글씨, 배경 없음 |'
@@ -161,7 +180,7 @@ if [[ ! -f "$ROOT_DIR/skills/weekly-report/assets/report-table-template.html" ]]
   exit 1
 fi
 
-for needle in 'const PERIOD' 'const DATA' 'const PROJECT_ORDER' 'id="report-table"' 'pctBadgeOk' 'pctBoldOk' 'pctPlainOk' '이슈사항' 'function issuesCell' '확인된 이슈 없음'; do
+for needle in 'const PERIOD' 'const DATA' 'const PROJECT_ORDER' 'const LAST_PROJECTS' 'id="report-table"' 'pctBadgeOk' 'pctBoldOk' 'pctPlainOk' '이슈사항' 'function issuesCell' '확인된 이슈 없음'; do
   if ! grep -Fq -e "$needle" "$ROOT_DIR/skills/weekly-report/assets/report-table-template.html"; then
     echo "Expected table template to contain: $needle" >&2
     exit 1
